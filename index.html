@@ -1,0 +1,281 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #101010;
+      color: #f5f5f5;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 245px;
+      background: #171717;
+      padding: 32px 20px;
+      border-right: 1px solid #292929;
+    }
+
+    .logo {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      color: #c6a66b;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #777;
+      font-size: 10px;
+      letter-spacing: 2px;
+      margin-bottom: 55px;
+    }
+
+    .nav-item {
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      border-radius: 9px;
+      color: #999;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .nav-item.active {
+      background: #30291d;
+      color: #d5b477;
+    }
+
+    .main {
+      flex: 1;
+      padding: 40px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 40px;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin-bottom: 8px;
+    }
+
+    .muted {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .status {
+      border: 1px solid #315b42;
+      color: #75c995;
+      padding: 9px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: #1b1b1b;
+      border: 1px solid #292929;
+      border-radius: 13px;
+      padding: 24px;
+    }
+
+    .card-title {
+      color: #999;
+      font-size: 11px;
+      letter-spacing: 1px;
+      margin-bottom: 20px;
+    }
+
+    .card-value {
+      color: #d5b477;
+      font-size: 25px;
+      font-weight: 700;
+    }
+
+    .section {
+      background: #1b1b1b;
+      border: 1px solid #292929;
+      border-radius: 13px;
+      padding: 25px;
+    }
+
+    .section h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 900px) {
+      .cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .sidebar {
+        width: 75px;
+        padding: 20px 8px;
+      }
+
+      .logo {
+        font-size: 15px;
+        letter-spacing: 0;
+        text-align: center;
+      }
+
+      .subtitle {
+        display: none;
+      }
+
+      .nav-item {
+        font-size: 0;
+        text-align: center;
+        padding: 14px 5px;
+      }
+
+      .main {
+        padding: 20px 12px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      .card-value {
+        font-size: 18px;
+      }
+
+      h1 {
+        font-size: 21px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <aside class="sidebar">
+      <div class="logo">BLNK</div>
+      <div class="subtitle">ADMINISTRATION</div>
+
+      <div class="nav-item active">▦ Dashboard</div>
+      <div class="nav-item">▤ Orders</div>
+      <div class="nav-item">◷ Analytics</div>
+      <div class="nav-item">⚙ Settings</div>
+    </aside>
+
+    <main class="main">
+
+      <div class="topbar">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="muted">Welcome to BLNK administration.</p>
+        </div>
+
+        <div class="status">● SYSTEM ONLINE</div>
+      </div>
+
+      <div class="cards">
+
+        <div class="card">
+          <div class="card-title">TOTAL SALES</div>
+          <div class="card-value" id="totalSales">Loading...</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">TOTAL ORDERS</div>
+          <div class="card-value" id="totalOrders">Loading...</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">AVERAGE ORDER</div>
+          <div class="card-value" id="averageOrder">Loading...</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">CANCELLED ORDERS</div>
+          <div class="card-value" id="cancelledOrders">Loading...</div>
+        </div>
+
+      </div>
+
+      <div class="section">
+        <h2>Sales Overview</h2>
+        <p class="muted">Your sales analytics will appear here.</p>
+      </div>
+
+    </main>
+  </div>
+
+<script>
+  function loadDashboard() {
+    google.script.run
+      .withSuccessHandler(function(data) {
+        const currency = value =>
+          'EGP ' + Number(value).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+
+        document.getElementById('totalSales').textContent =
+          currency(data.totalSales);
+
+        document.getElementById('totalOrders').textContent =
+          data.totalOrders;
+
+        document.getElementById('averageOrder').textContent =
+          currency(data.averageOrder);
+
+        document.getElementById('cancelledOrders').textContent =
+          data.cancelledOrders;
+      })
+      .withFailureHandler(function(error) {
+        document.getElementById('totalSales').textContent = 'Error';
+        document.getElementById('totalOrders').textContent = 'Error';
+        document.getElementById('averageOrder').textContent = 'Error';
+        document.getElementById('cancelledOrders').textContent = 'Error';
+
+        console.error(error);
+      })
+      .getDashboardData();
+  }
+
+  window.addEventListener('load', loadDashboard);
+</script>
+</body>
+</html>
+
+</body>
+</html>
