@@ -4,6 +4,10 @@
 <head>
   <base target="_top">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="/blnk-admin/manifest.json">
+<meta name="theme-color" content="#101010">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BLNK">
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -239,8 +243,22 @@
     </main>
   </div>
 
+
 <script>
   function loadDashboard() {
+    // GitHub Pages does not provide google.script.run.
+    if (
+      typeof google === 'undefined' ||
+      !google.script ||
+      !google.script.run
+    ) {
+      document.getElementById('totalSales').textContent = 'Pending';
+      document.getElementById('totalOrders').textContent = 'Pending';
+      document.getElementById('averageOrder').textContent = 'Pending';
+      document.getElementById('cancelledOrders').textContent = 'Pending';
+      return;
+    }
+
     google.script.run
       .withSuccessHandler(function(data) {
         const currency = value =>
@@ -266,16 +284,25 @@
         document.getElementById('totalOrders').textContent = 'Error';
         document.getElementById('averageOrder').textContent = 'Error';
         document.getElementById('cancelledOrders').textContent = 'Error';
-
         console.error(error);
       })
       .getDashboardData();
   }
 
   window.addEventListener('load', loadDashboard);
-</script>
-</body>
-</html>
 
+  // Register BLNK PWA service worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+      navigator.serviceWorker.register('./sw.js')
+        .then(function() {
+          console.log('BLNK App Ready');
+        })
+        .catch(function(error) {
+          console.error('Service Worker Error:', error);
+        });
+    });
+  }
+</script>
 </body>
 </html>
